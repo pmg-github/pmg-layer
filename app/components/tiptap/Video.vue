@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue";
 import { FetchError } from "ofetch";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
 import VideoLibraryButton from "../block-editor/VideoLibraryButton.vue";
+import VideoPlayer from "../VideoPlayer.vue";
 import Modal from "../Modal.vue";
 import { useFetchVideos } from "~/composables/useFetchVideos";
 
@@ -412,12 +413,31 @@ const selectNode = () => {
       @update:open="isEditing = $event"
     >
       <div class="space-y-4">
+        <div v-if="isEditing && draftSelection" class="space-y-2">
+          <p class="text-sm font-medium text-gray-700">Geselecteerde video</p>
+          <VideoPlayer
+            :key="draftVideoId"
+            :video-id="draftVideoId"
+            :language="pickerLanguage"
+            :portal-code="portalCode"
+            class="overflow-hidden rounded-lg"
+          />
+          <div class="min-w-0">
+            <p class="break-words text-sm font-medium text-gray-900">
+              {{ draftSelection.key }}
+            </p>
+            <p class="break-all text-xs text-gray-500">{{ draftVideoId }}</p>
+          </div>
+        </div>
         <VideoLibraryButton
           variant="subtle"
+          :show-selection="false"
           :selected="draftSelection"
           :language="pickerLanguage"
           @update:selected="selectVideo"
-          >Video kiezen</VideoLibraryButton
+          >{{
+            draftSelection ? "Andere video kiezen" : "Video kiezen"
+          }}</VideoLibraryButton
         >
 
         <div class="flex items-center gap-6">
