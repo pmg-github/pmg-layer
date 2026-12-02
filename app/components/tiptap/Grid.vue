@@ -104,13 +104,18 @@ const handleReorder = () => {
 
 const toBoImageModel = (
   image: FileButtonViewModel | BoArticleImageModel,
-): BoArticleImageModel => ({
-  id: image.id,
-  url: image.url,
-  copyRight: (image as BoArticleImageModel).copyRight ?? "",
-  altText: (image as BoArticleImageModel).altText ?? "",
-  caption: (image as BoArticleImageModel).caption ?? "",
-});
+): BoArticleImageModel => {
+  const imageModel = image as BoArticleImageModel;
+  const caption = imageModel.caption ?? "";
+
+  return {
+    id: image.id,
+    url: image.url,
+    copyRight: imageModel.copyRight ?? "",
+    altText: caption || imageModel.altText || "",
+    caption,
+  };
+};
 
 const onImagesSelected = async (selectedImages: FileButtonViewModel[]) => {
   const newImages = selectedImages.map(toBoImageModel);
@@ -134,6 +139,11 @@ const onImagesSelected = async (selectedImages: FileButtonViewModel[]) => {
     images: newImages.map((image) => {
       const currentImage = currentMap.get(image.id);
       const fetchedImage = captionMap.get(image.id);
+      const caption =
+        image.caption ||
+        fetchedImage?.caption ||
+        currentImage?.caption ||
+        "";
 
       return {
         ...currentImage,
@@ -145,9 +155,12 @@ const onImagesSelected = async (selectedImages: FileButtonViewModel[]) => {
           currentImage?.copyRight ||
           "",
         altText:
-          image.altText || fetchedImage?.altText || currentImage?.altText || "",
-        caption:
-          image.caption || fetchedImage?.caption || currentImage?.caption || "",
+          caption ||
+          image.altText ||
+          fetchedImage?.altText ||
+          currentImage?.altText ||
+          "",
+        caption,
       };
     }),
   });
@@ -159,8 +172,8 @@ const updateImageCaption = (id: number, caption: string) => {
 
   const image = modalImages.value[index];
   if (!image) return;
-
   image.caption = caption;
+  image.altText = caption;
   props.updateAttributes({ images: [...modalImages.value] });
 };
 
@@ -201,6 +214,11 @@ const handleEditImage = async (index: number) => {
       ...editedModel,
       ...refreshedImage,
       caption: currentImage.caption,
+      altText:
+        currentImage.caption ||
+        refreshedImage?.altText ||
+        editedModel.altText ||
+        "",
     };
     props.updateAttributes({ images: [...modalImages.value] });
   } catch {
@@ -242,11 +260,15 @@ const onDrop = async (event: DragEvent) => {
     caption: "",
   };
   const withCaptions = await articleStore.fetchImageCaptions([newImage]);
+  const normalizedImages = withCaptions.map((image) => ({
+    ...image,
+    altText: image.caption || image.altText || "",
+  }));
 
   props.updateAttributes({
     images: [
       ...images.value,
-      ...(withCaptions.length ? withCaptions : [newImage]),
+      ...(normalizedImages.length ? normalizedImages : [newImage]),
     ],
   });
 };
