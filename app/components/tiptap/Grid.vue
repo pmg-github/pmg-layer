@@ -144,10 +144,7 @@ const onImagesSelected = async (selectedImages: FileButtonViewModel[]) => {
       const currentImage = currentMap.get(image.id);
       const fetchedImage = captionMap.get(image.id);
       const caption =
-        image.caption ||
-        fetchedImage?.caption ||
-        currentImage?.caption ||
-        "";
+        image.caption || fetchedImage?.caption || currentImage?.caption || "";
 
       return {
         ...currentImage,
@@ -511,9 +508,7 @@ onUnmounted(() => {
         <img
           :src="image.url"
           :alt="
-            image.caption ||
-            image.altText ||
-            `Image ${image.originalIndex + 1}`
+            image.caption || image.altText || `Image ${image.originalIndex + 1}`
           "
           class="h-full w-full object-cover"
         />
