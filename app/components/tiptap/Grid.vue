@@ -58,6 +58,10 @@ const images = computed<BoArticleImageModel[]>(
 );
 
 const hasImages = computed(() => images.value.length > 0);
+const preferredColumns = computed(() => {
+  const count = images.value.length;
+  return count === 4 ? 2 : Math.min(count, 3);
+});
 const MOBILE_MAX_VISIBLE = 2;
 const MAX_VISIBLE = 6;
 const visibleImages = computed(() =>
@@ -423,7 +427,7 @@ onUnmounted(() => {
 
 <template>
   <NodeViewWrapper
-    class="relative my-4 box-border w-full max-w-full @container"
+    class="photo-grid-container relative my-4 box-border w-full max-w-full"
     :class="{
       'rounded-lg ring-2 ring-blue-400 ring-offset-2': isDragOver && isEditable,
     }"
@@ -481,7 +485,8 @@ onUnmounted(() => {
 
     <div
       v-else
-      class="relative grid grid-cols-1 gap-1 @md:grid-cols-2 @xl:grid-cols-3"
+      class="photo-grid relative grid gap-1"
+      :data-columns="preferredColumns"
     >
       <button
         v-if="isEditable"
@@ -499,7 +504,7 @@ onUnmounted(() => {
         class="relative aspect-video overflow-hidden rounded-lg border border-gray-200 bg-white transition-all duration-300 hover:border-blue-300"
         :class="{
           'cursor-pointer': !isEditable,
-          'hidden @md:block': index >= MOBILE_MAX_VISIBLE,
+          'photo-grid-extra-image': index >= MOBILE_MAX_VISIBLE,
         }"
         @click="openLightbox(image.originalIndex)"
       >
@@ -515,7 +520,7 @@ onUnmounted(() => {
 
         <div
           v-if="index === MOBILE_MAX_VISIBLE - 1 && mobileRemainingCount > 0"
-          class="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-black/50 text-white @md:hidden"
+          class="photo-grid-narrow-count absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-black/50 text-white"
         >
           <span class="text-2xl font-semibold"
             >+{{ mobileRemainingCount }}</span
@@ -524,7 +529,7 @@ onUnmounted(() => {
 
         <div
           v-if="index === visibleImages.length - 1 && remainingCount > 0"
-          class="absolute inset-0 z-10 hidden items-center justify-center rounded-lg bg-black/50 text-white @md:flex"
+          class="photo-grid-wide-count absolute inset-0 z-10 items-center justify-center rounded-lg bg-black/50 text-white"
         >
           <span class="text-2xl font-semibold">+{{ remainingCount }}</span>
         </div>
@@ -692,3 +697,43 @@ onUnmounted(() => {
     </DialogRoot>
   </NodeViewWrapper>
 </template>
+
+<style scoped>
+.photo-grid-container {
+  container: photo-grid / inline-size;
+}
+
+.photo-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.photo-grid-extra-image,
+.photo-grid-wide-count {
+  display: none;
+}
+
+@container photo-grid (min-width: 28rem) {
+  .photo-grid[data-columns="2"],
+  .photo-grid[data-columns="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-grid-extra-image {
+    display: block;
+  }
+
+  .photo-grid-narrow-count {
+    display: none;
+  }
+
+  .photo-grid-wide-count {
+    display: flex;
+  }
+}
+
+@container photo-grid (min-width: 36rem) {
+  .photo-grid[data-columns="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+</style>
