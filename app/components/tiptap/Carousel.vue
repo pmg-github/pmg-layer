@@ -446,7 +446,7 @@ onBeforeUnmount(() => {
           >
             <img
               :src="image.url"
-              :alt="image.altText || `Image ${index + 1}`"
+              :alt="image.caption || image.altText || `Image ${index + 1}`"
               class="h-full w-full object-contain"
             />
           </SwiperSlide>

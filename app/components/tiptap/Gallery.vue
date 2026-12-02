@@ -467,7 +467,7 @@ onUnmounted(() => {
           >
             <img
               :src="images[0]?.url"
-              :alt="images[0]?.altText || 'Image 1'"
+              :alt="images[0]?.caption || images[0]?.altText || 'Image 1'"
               class="h-full w-full bg-slate-100"
               :class="images.length === 1 ? 'object-contain' : 'object-cover'"
             />
@@ -485,7 +485,7 @@ onUnmounted(() => {
             >
               <img
                 :src="images[1]?.url"
-                :alt="images[1]?.altText || 'Image 2'"
+                :alt="images[1]?.caption || images[1]?.altText || 'Image 2'"
                 class="h-full w-full object-cover"
               />
             </div>
@@ -498,7 +498,7 @@ onUnmounted(() => {
               >
                 <img
                   :src="images[1]?.url"
-                  :alt="images[1]?.altText || 'Image 2'"
+                  :alt="images[1]?.caption || images[1]?.altText || 'Image 2'"
                   class="h-full w-full object-cover"
                 />
               </div>
@@ -509,7 +509,7 @@ onUnmounted(() => {
               >
                 <img
                   :src="images[2]?.url"
-                  :alt="images[2]?.altText || 'Image 3'"
+                  :alt="images[2]?.caption || images[2]?.altText || 'Image 3'"
                   class="h-full w-full object-cover"
                 />
                 <div
@@ -671,7 +671,9 @@ onUnmounted(() => {
             <img
               :src="activeLightboxImage?.url"
               :alt="
-                activeLightboxImage?.altText || activeLightboxImage?.caption
+                activeLightboxImage?.caption ||
+                activeLightboxImage?.altText ||
+                undefined
               "
               class="max-h-[75vh] max-w-full object-contain"
             />

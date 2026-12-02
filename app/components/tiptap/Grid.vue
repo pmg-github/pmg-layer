@@ -483,7 +483,11 @@ onUnmounted(() => {
       >
         <img
           :src="image.url"
-          :alt="image.altText || `Image ${image.originalIndex + 1}`"
+          :alt="
+            image.caption ||
+            image.altText ||
+            `Image ${image.originalIndex + 1}`
+          "
           class="h-full w-full object-cover"
         />
 
@@ -630,7 +634,9 @@ onUnmounted(() => {
             <img
               :src="activeLightboxImage?.url"
               :alt="
-                activeLightboxImage?.altText || activeLightboxImage?.caption
+                activeLightboxImage?.caption ||
+                activeLightboxImage?.altText ||
+                undefined
               "
               class="max-h-[75vh] max-w-full object-contain"
             />
