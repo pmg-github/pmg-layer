@@ -2,6 +2,7 @@
 import MediaFrame from "./shared/MediaFrame.vue";
 import MediaPlaceholder from "./shared/MediaPlaceholder.vue";
 import BlockHeading from "./shared/BlockHeading.vue";
+import ContentLightbox from "./ContentLightbox.vue";
 import { blockPaddingStyle } from "../../utils/blockPadding";
 import { useInlineBlock } from "../../composables/useInlineBlock";
 import { linkButtonStyle } from "../../utils/buttonColor";
@@ -143,6 +144,22 @@ const slideImageUrl = (tile: any) => {
     tile?.image?.fileUrl ||
     ""
   );
+};
+
+const lightbox = ref<InstanceType<typeof ContentLightbox> | null>(null);
+const lightboxImages = computed(() =>
+  carouselTiles.value.flatMap((tile, index) => {
+    const url = tile.type !== "video" ? slideImageUrl(tile) : "";
+    return url ? [{ index, url }] : [];
+  }),
+);
+const lightboxUrls = computed(() => lightboxImages.value.map(({ url }) => url));
+
+const openImage = (index: number) => {
+  const imageIndex = lightboxImages.value.findIndex(
+    (image) => image.index === index,
+  );
+  if (imageIndex !== -1) lightbox.value?.open(imageIndex);
 };
 
 const autoplayConfig = computed(() =>
@@ -310,27 +327,45 @@ const setSlidesPerView = (value: string | number | null) => {
           :key="t?.image?.id || slideImageUrl(t) || `slide-${i}`"
           class="relative"
         >
-          <component
-            :is="
-              editable || t.links != null || !t?.link?.url?.trim() ? 'div' : 'a'
-            "
+          <div
             :class="[
-              'flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 shadow-sm',
+              'relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 shadow-sm',
               themeClasses.card,
             ]"
-            :href="t?.link?.url || undefined"
-            :target="t?.link?.target || '_self'"
           >
+            <a
+              v-if="!editable && t.links == null && t?.link?.url?.trim()"
+              :href="t.link.url"
+              :target="t.link.target || '_self'"
+              :aria-label="t.link.text || t.title || 'Open link'"
+              class="absolute inset-0 z-[1]"
+            />
             <MediaFrame
               :empty="
                 t?.type === 'video' ? !t?.videoCode?.value : !slideImageUrl(t)
               "
               :editable="editable"
               :kind="t?.type === 'video' ? 'video' : 'image'"
+              :class="!editable && t?.type === 'video' ? 'z-[2]' : ''"
               ratio="video"
             >
+              <button
+                v-if="!editable && t?.type !== 'video' && slideImageUrl(t)"
+                type="button"
+                :aria-label="
+                  t?.title ? `Vergroot ${t.title}` : 'Vergroot afbeelding'
+                "
+                class="relative z-[2] block h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500 focus-visible:outline-offset-[-2px]"
+                @click="openImage(i)"
+              >
+                <img
+                  :src="slideImageUrl(t)"
+                  :alt="t?.title || ''"
+                  class="h-full w-full bg-white object-contain p-4"
+                />
+              </button>
               <img
-                v-if="t?.type !== 'video'"
+                v-else-if="t?.type !== 'video'"
                 :src="slideImageUrl(t)"
                 :alt="t?.title || ''"
                 class="h-full w-full bg-white object-contain p-4"
@@ -413,9 +448,18 @@ const setSlidesPerView = (value: string | number | null) => {
                 </component>
               </template>
             </div>
-          </component>
+          </div>
         </SwiperSlide>
       </Swiper>
+
+      <ContentLightbox
+        v-if="!editable && lightboxUrls.length"
+        :key="JSON.stringify(lightboxUrls)"
+        ref="lightbox"
+        :images="lightboxUrls"
+        :title="props.title"
+        :subtitle="props.subtitle"
+      />
 
       <nav
         v-if="paginationSteps.length > 1"
