@@ -3,8 +3,6 @@ import { useField } from "vee-validate";
 
 defineOptions({ inheritAttrs: false });
 
-const attrs = useAttrs();
-
 export type InputType =
   | "text"
   | "email"
@@ -32,6 +30,7 @@ export interface InputProps {
   required?: boolean;
   clearable?: boolean;
   autocomplete?: boolean;
+  maxlength?: number;
   warningMinLength?: number;
   warningMaxLength?: number;
 }
@@ -80,8 +79,8 @@ const hasValue = computed(
 );
 
 const maxLength = computed(() => {
-  const ml = attrs.maxlength ?? attrs.maxLength;
-  return ml != null ? Number(ml) : null;
+  const limit = props.maxlength;
+  return limit != null && Number.isInteger(limit) && limit >= 0 ? limit : null;
 });
 
 const currentLength = computed(() =>
@@ -100,58 +99,37 @@ const warningMaxLength = computed(() => {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : null;
 });
 
-const hasLengthMeta = computed(
-  () =>
-    !!maxLength.value || !!warningMinLength.value || !!warningMaxLength.value,
-);
+const counterLimit = computed(() => maxLength.value ?? warningMaxLength.value);
 
 const lengthMetaText = computed(() => {
-  if (warningMaxLength.value && warningMinLength.value) {
-    return `${currentLength.value}/${warningMaxLength.value} (min. ${warningMinLength.value})`;
-  }
+  const minimum = warningMinLength.value;
+  const limit = counterLimit.value;
 
-  if (warningMaxLength.value) {
-    return `${currentLength.value}/${warningMaxLength.value}`;
-  }
-
-  if (warningMinLength.value) {
-    return `${currentLength.value} (min. ${warningMinLength.value})`;
-  }
-
-  if (maxLength.value) {
-    return `${currentLength.value}/${maxLength.value}`;
-  }
-
-  return "";
+  if (limit == null && minimum == null) return "";
+  const count = limit == null ? `${currentLength.value}` : `${currentLength.value}/${limit}`;
+  return minimum == null ? count : `${count} (min. ${minimum})`;
 });
 
 const lengthMetaClass = computed(() => {
-  if (
-    warningMaxLength.value != null &&
-    currentLength.value > warningMaxLength.value
-  ) {
-    return "text-red-500";
-  }
-
-  if (
-    warningMaxLength.value != null &&
-    currentLength.value >= warningMaxLength.value * 0.9
-  ) {
-    return "text-amber-500";
-  }
-
-  if (
-    warningMinLength.value != null &&
-    currentLength.value < warningMinLength.value
-  ) {
-    return "text-amber-500";
-  }
-
   if (maxLength.value != null && currentLength.value >= maxLength.value) {
     return "text-red-500";
   }
 
-  if (maxLength.value != null && currentLength.value >= maxLength.value * 0.9) {
+  if (warningMaxLength.value != null) {
+    if (maxLength.value != null && currentLength.value >= warningMaxLength.value) {
+      return "text-amber-500";
+    }
+    if (maxLength.value == null) {
+      if (currentLength.value > warningMaxLength.value) return "text-red-500";
+      if (currentLength.value >= warningMaxLength.value * 0.9) return "text-amber-500";
+    }
+  }
+
+  if (warningMinLength.value != null && currentLength.value < warningMinLength.value) {
+    return "text-amber-500";
+  }
+
+  if (warningMaxLength.value == null && maxLength.value != null && currentLength.value >= maxLength.value * 0.9) {
     return "text-amber-500";
   }
 
@@ -224,6 +202,7 @@ const clear = () => {
         :required="required"
         :autocomplete="autocomplete ? 'on' : 'off'"
         v-bind="$attrs"
+        :maxlength="maxLength"
         class="min-w-0 flex-1 appearance-none border-none bg-transparent p-0 text-xs text-gray-800 placeholder-gray-400 outline-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none focus:ring-0"
         @input="onInput"
         @blur="onBlur"
@@ -241,7 +220,7 @@ const clear = () => {
     </div>
 
     <div
-      v-if="showError || hasLengthMeta"
+      v-if="showError || lengthMetaText"
       class="mt-1 flex items-start justify-between gap-2"
     >
       <p v-if="showError" class="text-[11px] text-red-500">
@@ -249,7 +228,7 @@ const clear = () => {
       </p>
       <span v-else />
       <span
-        v-if="hasLengthMeta"
+        v-if="lengthMetaText"
         class="shrink-0 text-[11px]"
         :class="lengthMetaClass"
       >

@@ -48,6 +48,11 @@ const displayValue = computed(() =>
   field ? field.value.value : modelValue.value,
 );
 
+const maxLength = computed(() => {
+  const limit = props.maxlength;
+  return limit != null && Number.isInteger(limit) && limit >= 0 ? limit : null;
+});
+
 const currentLength = computed(() =>
   displayValue.value != null ? String(displayValue.value).length : 0,
 );
@@ -64,45 +69,37 @@ const warningMaxLength = computed(() => {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : null;
 });
 
-const hasLengthMeta = computed(
-  () => !!warningMinLength.value || !!warningMaxLength.value,
-);
+const counterLimit = computed(() => maxLength.value ?? warningMaxLength.value);
 
 const lengthMetaText = computed(() => {
-  if (warningMaxLength.value && warningMinLength.value) {
-    return `${currentLength.value}/${warningMaxLength.value} (min. ${warningMinLength.value})`;
-  }
+  const minimum = warningMinLength.value;
+  const limit = counterLimit.value;
 
-  if (warningMaxLength.value) {
-    return `${currentLength.value}/${warningMaxLength.value}`;
-  }
-
-  if (warningMinLength.value) {
-    return `${currentLength.value} (min. ${warningMinLength.value})`;
-  }
-
-  return "";
+  if (limit == null && minimum == null) return "";
+  const count = limit == null ? `${currentLength.value}` : `${currentLength.value}/${limit}`;
+  return minimum == null ? count : `${count} (min. ${minimum})`;
 });
 
 const lengthMetaClass = computed(() => {
-  if (
-    warningMaxLength.value != null &&
-    currentLength.value > warningMaxLength.value
-  ) {
+  if (maxLength.value != null && currentLength.value >= maxLength.value) {
     return "text-red-500";
   }
 
-  if (
-    warningMaxLength.value != null &&
-    currentLength.value >= warningMaxLength.value * 0.9
-  ) {
+  if (warningMaxLength.value != null) {
+    if (maxLength.value != null && currentLength.value >= warningMaxLength.value) {
+      return "text-amber-500";
+    }
+    if (maxLength.value == null) {
+      if (currentLength.value > warningMaxLength.value) return "text-red-500";
+      if (currentLength.value >= warningMaxLength.value * 0.9) return "text-amber-500";
+    }
+  }
+
+  if (warningMinLength.value != null && currentLength.value < warningMinLength.value) {
     return "text-amber-500";
   }
 
-  if (
-    warningMinLength.value != null &&
-    currentLength.value < warningMinLength.value
-  ) {
+  if (warningMaxLength.value == null && maxLength.value != null && currentLength.value >= maxLength.value * 0.9) {
     return "text-amber-500";
   }
 
@@ -152,7 +149,7 @@ const onBlur = (event: Event) => {
         :disabled="disabled"
         :required="required"
         :rows="rows"
-        :maxlength="maxlength"
+        :maxlength="maxLength"
         class="min-w-0 flex-1 resize-y border-none bg-transparent p-0 text-xs text-gray-800 placeholder-gray-400 outline-none focus:ring-0"
         @input="onInput"
         @blur="onBlur"
@@ -160,7 +157,7 @@ const onBlur = (event: Event) => {
     </div>
 
     <div
-      v-if="showError || hasLengthMeta"
+      v-if="showError || lengthMetaText"
       class="mt-1 flex items-start justify-between gap-2"
     >
       <p v-if="showError" class="text-[11px] text-red-500">
@@ -168,7 +165,7 @@ const onBlur = (event: Event) => {
       </p>
       <span v-else />
       <span
-        v-if="hasLengthMeta"
+        v-if="lengthMetaText"
         class="shrink-0 text-[11px]"
         :class="lengthMetaClass"
       >
