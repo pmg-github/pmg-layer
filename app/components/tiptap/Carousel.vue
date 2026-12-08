@@ -144,10 +144,7 @@ const onImagesSelected = async (selectedImages: FileButtonViewModel[]) => {
       const currentImage = currentMap.get(image.id);
       const fetchedImage = captionMap.get(image.id);
       const caption =
-        image.caption ||
-        fetchedImage?.caption ||
-        currentImage?.caption ||
-        "";
+        image.caption || fetchedImage?.caption || currentImage?.caption || "";
 
       return {
         ...currentImage,
@@ -531,7 +528,7 @@ onBeforeUnmount(() => {
         }}
       </small>
     </div>
-
+    <!-- Modal for managing images -->
     <Modal
       :open="isModalOpen && isEditable"
       :title="`Fotocarrousel (${modalImages.length})`"

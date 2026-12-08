@@ -350,7 +350,7 @@ const setSlidesPerView = (value: string | number | null) => {
               ratio="video"
             >
               <button
-                v-if="!editable && t?.type !== 'video' && slideImageUrl(t)"
+                v-if="t?.type !== 'video' && slideImageUrl(t)"
                 type="button"
                 :aria-label="
                   t?.title ? `Vergroot ${t.title}` : 'Vergroot afbeelding'
@@ -364,14 +364,8 @@ const setSlidesPerView = (value: string | number | null) => {
                   class="h-full w-full bg-white object-contain p-4"
                 />
               </button>
-              <img
-                v-else-if="t?.type !== 'video'"
-                :src="slideImageUrl(t)"
-                :alt="t?.title || ''"
-                class="h-full w-full bg-white object-contain p-4"
-              />
               <PMGVideoPlayer
-                v-else
+                v-else-if="t?.type === 'video'"
                 :key="t.videoCode?.value"
                 :video-id="t.videoCode?.value"
                 :language="props.language || locale"
@@ -453,7 +447,7 @@ const setSlidesPerView = (value: string | number | null) => {
       </Swiper>
 
       <ContentLightbox
-        v-if="!editable && lightboxUrls.length"
+        v-if="lightboxUrls.length"
         :key="JSON.stringify(lightboxUrls)"
         ref="lightbox"
         :images="lightboxUrls"

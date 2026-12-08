@@ -117,10 +117,17 @@ onUnmounted(() => {
   clearLoadTimer();
 });
 
-watch(selectedIndex, (v) => {
-  if (v !== null) document.body.style.overflow = 'hidden';
-  else document.body.style.overflow = '';
-});
+watch(
+  () => selectedIndex.value !== null,
+  (isOpen, _, onCleanup) => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    onCleanup(() => {
+      document.body.style.overflow = previousOverflow;
+    });
+  },
+);
 
 defineExpose({ open, close, prev, next });
 </script>
