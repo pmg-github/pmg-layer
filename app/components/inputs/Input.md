@@ -19,6 +19,9 @@ Universal text input component. Source lives at
 | `disabled`    | `boolean`                                                                                                           | `false`  | Disable the input.                                                                      |
 | `required`    | `boolean`                                                                                                           | `false`  | Show required indicator (\*) on label.                                                  |
 | `clearable`   | `boolean`                                                                                                           | `false`  | Show a clear (×) button when the input has a value.                                     |
+| `maxlength`   | `number`                                                                                                            | —        | Native maximum input length; unlimited when omitted.                                    |
+| `warningMaxLength` | `number`                                                                                                       | —        | Displayed counter threshold; does not limit input. Takes precedence over `maxlength` in the counter. |
+| `warningMinLength` | `number`                                                                                                       | —        | Displayed minimum warning threshold.                                                    |
 
 ## Events
 

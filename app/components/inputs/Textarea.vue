@@ -69,7 +69,7 @@ const warningMaxLength = computed(() => {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : null;
 });
 
-const counterLimit = computed(() => maxLength.value ?? warningMaxLength.value);
+const counterLimit = computed(() => warningMaxLength.value ?? maxLength.value);
 
 const lengthMetaText = computed(() => {
   const minimum = warningMinLength.value;

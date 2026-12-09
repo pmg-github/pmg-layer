@@ -12,6 +12,8 @@ as `<PMGTextarea>`.
 | `required`    | `boolean`        | `false` | Show required indicator (\*) on label. |
 | `rows`        | `number`         | `3`     | Number of visible text rows.           |
 | `maxlength`   | `number`         | —       | Native maximum input length; unlimited when omitted. |
+| `warningMaxLength` | `number`   | —       | Displayed counter threshold; does not limit input. Takes precedence over `maxlength` in the counter. |
+| `warningMinLength` | `number`   | —       | Displayed minimum warning threshold. |
 
 Events: `update:modelValue`, `change` — both emit `string | null`.
 
